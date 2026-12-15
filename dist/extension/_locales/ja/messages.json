@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "PinDrift — Pinterest 滑らか自動スクロール＆資料閲覧ツール"
+  },
+  "extDesc": {
+    "message": "サブピクセル滑らか自動スクロール、分割画面で非アクティブ時も継続、ダーク背景、その場高画質プレビュー＆構図線、隅ピン留め資料小窓、スリープ防止。"
+  },
+  "actionTitle": {
+    "message": "PinDrift コントロール"
+  }
+}

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pindrift-demo="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PinDrift 本地瀑布流手感沙盒</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* Simulated Pinterest Top Header */
+    .mock-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 64px;
+      padding: 0 18px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #e60023;
+      white-space: nowrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+      max-width: 440px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #f3f4f6;
+      padding: 0 16px;
+      font-size: 13px;
+      color: inherit;
+      outline: none;
+    }
+
+    html[data-pindrift-dark="1"] .search-input {
+      background: #23242c;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #f3f4f6;
+    }
+
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .sim-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(128, 128, 128, 0.28);
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      background: #e60023;
+      border-color: #e60023;
+      color: #fff;
+    }
+
+    .telemetry {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      opacity: 0.72;
+      white-space: nowrap;
+    }
+
+    /* Simulated Left Navigation Rail */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .mock-sidebar {
+      width: 68px;
+      flex-shrink: 0;
+      border-right: 1px solid #e5e7eb;
+      padding: 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+    }
+
+    .nav-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(128, 128, 128, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mock-main {
+      flex: 1;
+      padding: 18px 18px 80px;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 1520px;
+      transition: max-width 0.25s ease;
+    }
+
+    body.narrow-split .mock-main {
+      max-width: 390px;
+      border-left: 1px dashed rgba(128, 128, 128, 0.3);
+      border-right: 1px dashed rgba(128, 128, 128, 0.3);
+    }
+
+    .intro-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(240, 101, 92, 0.08);
+      border: 1px solid rgba(240, 101, 92, 0.22);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    /* Responsive Masonry Grid */
+    .masonry {
+      column-count: 5;
+      column-gap: 16px;
+    }
+
+    @media (max-width: 1240px) { .masonry { column-count: 4; } }
+    @media (max-width: 960px) { .masonry { column-count: 3; } }
+    @media (max-width: 640px) { .masonry { column-count: 2; } }
+    @media (max-width: 540px) {
+      .mock-sidebar { display: none; }
+      .mock-header { height: auto; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .telemetry { display: none; }
+      .mock-main { padding: 12px 10px 80px; }
+      .masonry { column-gap: 10px; }
+    }
+
+    body.narrow-split .masonry {
+      column-count: 2;
+      column-gap: 10px;
+    }
+
+    .pin-card {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .pin-media {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    .pin-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .pin-skeleton {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: rgba(128, 128, 128, 0.8);
+      background: linear-gradient(110deg, rgba(128,128,128,0.12) 8%, rgba(128,128,128,0.22) 18%, rgba(128,128,128,0.12) 33%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position-x: -200%; }
+    }
+
+    .pin-save {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e60023;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .pin-card:hover .pin-save {
+      opacity: 1;
+    }
+
+    .pin-meta {
+      padding: 8px 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .pin-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pin-ad-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #d97706;
+      flex-shrink: 0;
+    }
+
+    /* Mock Pin Detail Modal */
+    .mock-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.64);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .mock-modal[data-pindrift-modal="open"] {
+      display: flex;
+    }
+
+    .mock-modal-box {
+      width: min(760px, 92vw);
+      max-height: 86vh;
+      border-radius: 20px;
+      background: #1b1c22;
+      color: #f3f4f6;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 640px) {
+      .mock-modal-box { grid-template-columns: 1fr; }
+    }
+
+    .mock-modal-box img {
+      width: 100%;
+      height: 100%;
+      max-height: 75vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mock-modal-info {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .load-sentinel {
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      opacity: 0.65;
+    }
+  </style>
+</head>
+<body>
+  <header class="mock-header" role="banner" data-pindrift-header="1">
+    <div class="logo">● PinDrift 沙盒</div>
+    <input
+      type="search"
+      class="search-input"
+      placeholder="试试在这里打字（聚焦输入框会自动暂停且不抢快捷键）…"
+    />
+    <div class="sim-controls">
+      <button id="btnSlowNet" class="sim-btn">模拟慢网（测防滚空）</button>
+      <button id="btnNarrow" class="sim-btn">模拟 390px 窄分屏</button>
+      <span id="telemetry" class="telemetry">就绪</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="mock-sidebar" data-pindrift-sidebar="1">
+      <div class="nav-dot">首</div>
+      <div class="nav-dot">探</div>
+      <div class="nav-dot">板</div>
+      <div class="nav-dot">藏</div>
+    </aside>
+
+    <main class="mock-main" role="main" data-pindrift-main="1">
+      <div class="intro-banner" data-pindrift-surface="1">
+        <b>手感测试清单：</b>
+        按 <b>空格</b> 启停慢滚 · <b>[</b> / <b>]</b> 调速 · 悬停卡片感受 0.2s 防误触暂停与 0.8s 平滑恢复 ·
+        悬停按 <b>Q</b> 原地高清预览（支持滚轮缩放 + 三分法/黄金比构图线 + 钉在角落）·
+        悬停按 <b>S</b> 收入灵感篮 · 按 <b>D</b> 切暗色画廊 · 按 <b>Z</b> 切纯净分屏 ·
+        按 <b>G</b> 灰度 · 按 <b>H</b> 镜像 · 按 <b>R</b> 一键回看。
+      </div>
+
+      <div id="masonry" class="masonry"></div>
+      <div id="sentinel" class="load-sentinel">继续下拉或慢滚将自动加载更多模拟参考图…</div>
+    </main>
+  </div>
+
+  <!-- Simulated Pin Detail Modal -->
+  <div id="mockModal" class="mock-modal" role="dialog" aria-modal="true" data-pindrift-modal="closed">
+    <div class="mock-modal-box">
+      <img id="modalImg" alt="" />
+      <div class="mock-modal-info">
+        <h3 id="modalTitle" style="margin:0;">Pin 详情模拟</h3>
+        <p style="margin:0; font-size:13px; color:#9ca3af; line-height:1.6;">
+          模拟点击进入 Pinterest 原生详情弹窗。此时 PinDrift 会自动识别弹窗并柔和暂停；关闭弹窗后自动恢复之前的慢滚状态。
+        </p>
+        <button id="closeModalBtn" class="sim-btn active" style="margin-top:auto; height:36px;">
+          关闭详情并返回瀑布流
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PALETTES = [
+      ['#1e293b', '#f97316', '#fde68a', '工业形态 · 斜角手柄研究'],
+      ['#0f172a', '#38bdf8', '#e0f2fe', '建筑光影 · 混凝土切面'],
+      ['#27272a', '#f43f5e', '#fecdd3', '包豪斯几何 · 构图平衡'],
+      ['#14532d', '#4ade80', '#dcfce7', '自然肌理 · 植物叶脉'],
+      ['#3b0764', '#c084fc', '#f3e8ff', '渐变材质 · 磨砂玻璃反射'],
+      ['#451a03', '#f59e0b', '#fef3c7', '陶瓷器型 · 温润弧度'],
+      ['#172554', '#60a5fa', '#dbeafe', '人体动态 · 速写体块'],
+      ['#18181b', '#e4e4e7', '#a1a1aa', '素描关系 · 三大面五大调'],
+      ['#312e81', '#fb7185', '#fde047', '赛博配色 · 霓虹冷暖对比'],
+      ['#064e3b', '#2dd4bf', '#ccfbf1', '极简家电 · 按钮人机布局'],
+      ['#4c0519', '#fb923c', '#ffedd5', '胶片色调 · 落日余晖'],
+      ['#1f2937', '#a78bfa', '#ede9fe', '字体排版 · 网格视觉层级'],
+    ];
+
+    const RATIOS = [
+      [400, 560],
+      [400, 480],
+      [400, 620],
+      [400, 400],
+      [400, 320],
+      [400, 520],
+    ];
+
+    let cardIndex = 0;
+    let slowNetwork = false;
+    const masonry = document.getElementById('masonry');
+    const modal = document.getElementById('mockModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function makeArtworkDataUri(idx, w, h, hiRes = false) {
+      const [bg, c1, c2, label] = PALETTES[idx % PALETTES.length];
+      const scale = hiRes ? 2 : 1;
+      const W = w * scale;
+      const H = h * scale;
+      const seed = (idx * 73) % 100;
+      const cx = Math.round(W * (0.28 + (seed % 44) / 100));
+      const cy = Math.round(H * (0.25 + ((seed * 3) % 45) / 100));
+      const r1 = Math.round(Math.min(W, H) * (0.24 + (seed % 18) / 100));
+      const angle = (idx * 29) % 360;
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs>
+          <linearGradient id="g${idx}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="${c1}" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <rect width="${W}" height="${H}" fill="url(#g${idx})"/>
+        <circle cx="${cx}" cy="${cy}" r="${r1}" fill="${c2}" fill-opacity="0.78"/>
+        <rect x="${Math.round(W * 0.14)}" y="${Math.round(H * 0.52)}" width="${Math.round(W * 0.72)}" height="${Math.round(H * 0.28)}" rx="${18 * scale}"
+          fill="${bg}" fill-opacity="0.45" transform="rotate(${(angle % 24) - 12} ${W / 2} ${H / 2})"/>
+        <circle cx="${Math.round(W * 0.74)}" cy="${Math.round(H * 0.78)}" r="${Math.round(r1 * 0.45)}" fill="${c1}" fill-opacity="0.88"/>
+        <line x1="0" y1="${Math.round(H * 0.34)}" x2="${W}" y2="${Math.round(H * 0.68)}" stroke="${c2}" stroke-opacity="0.45" stroke-width="${2 * scale}"/>
+        <text x="${20 * scale}" y="${H - 22 * scale}" fill="#ffffff" fill-opacity="0.88" font-size="${15 * scale}" font-family="sans-serif" font-weight="600">#${idx + 1} ${hiRes ? 'HD ' : ''}${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function appendBatch(count = 24) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const idx = cardIndex++;
+        const [w, h] = RATIOS[idx % RATIOS.length];
+        const [, , , title] = PALETTES[idx % PALETTES.length];
+        const isAd = idx > 2 && idx % 9 === 0;
+
+        const card = document.createElement('article');
+        card.className = 'pin-card';
+        card.setAttribute('data-pindrift-pin', '1');
+        card.setAttribute('data-pindrift-id', `demo-pin-${idx + 1}`);
+        card.setAttribute('data-pindrift-title', isAd ? `推广商品 #${idx + 1}` : `${title} #${idx + 1}`);
+        card.setAttribute('data-pindrift-url', `https://www.pinterest.com/pin/demo-${idx + 1}/`);
+        if (isAd) {
+          card.setAttribute('data-pindrift-promoted', 'true');
+        }
+
+        const media = document.createElement('div');
+        media.className = 'pin-media';
+
+        const thumbSrc = makeArtworkDataUri(idx, w, h, false);
+        const hiResSrc = makeArtworkDataUri(idx, w, h, true);
+
+        const img = document.createElement('img');
+        img.alt = card.dataset.pindriftTitle;
+        img.dataset.pindriftHires = hiResSrc;
+
+        const saveBtn = document.createElement('span');
+        saveBtn.className = 'pin-save';
+        saveBtn.textContent = '保存';
+
+        if (slowNetwork && i >= 4) {
+          card.dataset.pindriftLoading = 'true';
+          const skel = document.createElement('div');
+          skel.className = 'pin-skeleton';
+          skel.style.height = `${Math.round((h / w) * 240)}px`;
+          skel.textContent = '慢网模拟加载中…';
+          media.appendChild(skel);
+          const delay = 1800 + Math.random() * 2400;
+          setTimeout(() => {
+            img.src = thumbSrc;
+            skel.replaceWith(img);
+            media.appendChild(saveBtn);
+            delete card.dataset.pindriftLoading;
+          }, delay);
+        } else {
+          img.src = thumbSrc;
+          media.append(img, saveBtn);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'pin-meta';
+        meta.setAttribute('data-pindrift-card-meta', '1');
+        meta.innerHTML = `<span class="pin-title">${card.dataset.pindriftTitle}</span>${
+          isAd ? '<span class="pin-ad-tag">Promoted</span>' : ''
+        }`;
+
+        card.append(media, meta);
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.pin-save')) return;
+          modalImg.src = hiResSrc;
+          modalTitle.textContent = card.dataset.pindriftTitle;
+          modal.setAttribute('data-pindrift-modal', 'open');
+        });
+
+        frag.appendChild(card);
+      }
+      masonry.appendChild(frag);
+    }
+
+    appendBatch(36);
+
+    // Infinite append when approaching bottom
+    const sentinel = document.getElementById('sentinel');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && cardIndex < 240) {
+          appendBatch(20);
+        } else if (cardIndex >= 240) {
+          sentinel.textContent = '模拟信息流已加载完毕（共 240 张，等待 10 秒可测「已到底部」自动停）';
+        }
+      },
+      { rootMargin: '600px' },
+    );
+    io.observe(sentinel);
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      modal.setAttribute('data-pindrift-modal', 'closed');
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.setAttribute('data-pindrift-modal', 'closed');
+    });
+
+    const btnSlowNet = document.getElementById('btnSlowNet');
+    btnSlowNet.addEventListener('click', () => {
+      slowNetwork = !slowNetwork;
+      btnSlowNet.classList.toggle('active', slowNetwork);
+      if (slowNetwork) appendBatch(16);
+    });
+
+    const btnNarrow = document.getElementById('btnNarrow');
+    btnNarrow.addEventListener('click', () => {
+      const on = document.body.classList.toggle('narrow-split');
+      btnNarrow.classList.toggle('active', on);
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    const telemetryEl = document.getElementById('telemetry');
+    setInterval(() => {
+      if (typeof window.__PINDRIFT_DEBUG__ === 'function') {
+        const s = window.__PINDRIFT_DEBUG__();
+        const reasons = s.pauseReasons.length ? s.pauseReasons.join(',') : 'none';
+        telemetryEl.textContent = `v=${s.currentSpeed}/${s.effectiveTargetSpeed}px/s | 节流=${s.throttleFactor} | 暂停=${reasons} | 唤醒=${s.wakeLockActive ? 'ON' : 'OFF'}`;
+      }
+    }, 250);
+  </script>
+  <script src="./pindrift.demo.js"></script>
+</body>
+</html>

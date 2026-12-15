@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111217"/>
+      <stop offset="55%" stop-color="#171822"/>
+      <stop offset="100%" stop-color="#1f1720"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(230 175) rotate(20) scale(360 220)">
+      <stop offset="0%" stop-color="#f0655c" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f0655c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8379"/>
+      <stop offset="100%" stop-color="#e64956"/>
+    </linearGradient>
+    <linearGradient id="card1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b3348"/>
+      <stop offset="100%" stop-color="#1b202e"/>
+    </linearGradient>
+    <linearGradient id="card2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#432830"/>
+      <stop offset="100%" stop-color="#231820"/>
+    </linearGradient>
+    <linearGradient id="card3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d3838"/>
+      <stop offset="100%" stop-color="#142327"/>
+    </linearGradient>
+    <clipPath id="panelClip">
+      <rect x="760" y="28" width="406" height="304" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="360" rx="26" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="26" fill="url(#glow)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="25" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>
+
+  <!-- Left Brand Mark -->
+  <g transform="translate(76, 92)">
+    <rect width="84" height="84" rx="22" fill="#1d1e27" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+    <circle cx="42" cy="23" r="6" fill="#ff7b72"/>
+    <path d="M22 36L42 52L62 36" stroke="url(#coral)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 53L42 69L62 53" stroke="#e64956" stroke-opacity="0.72" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Title & Copy -->
+  <text x="184" y="138" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="54" font-weight="800" letter-spacing="-1">PinDrift</text>
+  <rect x="412" y="103" width="96" height="28" rx="14" fill="rgba(240,101,92,0.18)" stroke="rgba(240,101,92,0.45)"/>
+  <text x="460" y="121" text-anchor="middle" fill="#ff9e96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700">v1.0 · MIT</text>
+
+  <text x="184" y="176" fill="#d1d5db" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="500">Silky hands-free slow auto-scroll &amp; visual reference</text>
+  <text x="184" y="204" fill="#d1d5db" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="500">companion for Pinterest.</text>
+
+  <!-- Feature Pills -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600">
+    <rect x="76" y="244" width="144" height="32" rx="16" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="148" y="265" text-anchor="middle" fill="#e5e7eb">Sub-Pixel 60/120Hz</text>
+
+    <rect x="230" y="244" width="154" height="32" rx="16" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="307" y="265" text-anchor="middle" fill="#e5e7eb">Split-Screen Ready</text>
+
+    <rect x="394" y="244" width="146" height="32" rx="16" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="467" y="265" text-anchor="middle" fill="#e5e7eb">HD Peek + Grids</text>
+
+    <rect x="550" y="244" width="154" height="32" rx="16" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="627" y="265" text-anchor="middle" fill="#e5e7eb">EN / 中 / 繁 / 日 / 한</text>
+  </g>
+
+  <!-- Right Visual Mockup: Dark Masonry + Floating Capsule -->
+  <rect x="760" y="28" width="406" height="304" rx="22" fill="#0f1014" stroke="rgba(255,255,255,0.11)" stroke-width="1.5"/>
+  <g clip-path="url(#panelClip)">
+    <!-- Col 1 -->
+    <rect x="778" y="42" width="114" height="148" rx="14" fill="url(#card1)"/>
+    <circle cx="835" cy="100" r="32" fill="#60a5fa" fill-opacity="0.45"/>
+    <rect x="778" y="202" width="114" height="122" rx="14" fill="url(#card3)"/>
+    <circle cx="826" cy="258" r="28" fill="#2dd4bf" fill-opacity="0.45"/>
+
+    <!-- Col 2 -->
+    <rect x="904" y="18" width="114" height="106" rx="14" fill="url(#card2)"/>
+    <rect x="904" y="136" width="114" height="162" rx="14" fill="url(#card1)"/>
+    <circle cx="961" cy="202" r="34" fill="#f97316" fill-opacity="0.48"/>
+    <!-- Rule of thirds hint on center card -->
+    <line x1="942" y1="136" x2="942" y2="298" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <line x1="980" y1="136" x2="980" y2="298" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <line x1="904" y1="190" x2="1018" y2="190" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <line x1="904" y1="244" x2="1018" y2="244" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+
+    <!-- Col 3 -->
+    <rect x="1030" y="42" width="118" height="124" rx="14" fill="url(#card3)"/>
+    <rect x="1030" y="178" width="118" height="142" rx="14" fill="url(#card2)"/>
+    <circle cx="1089" cy="238" r="30" fill="#fb7185" fill-opacity="0.45"/>
+
+    <!-- Floating Glass Capsule Overlay -->
+    <rect x="942" y="252" width="208" height="58" rx="16" fill="rgba(22,23,30,0.92)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+    <circle cx="970" cy="281" r="14" fill="#f0655c"/>
+    <rect x="965" y="274" width="3.5" height="14" rx="1.5" fill="#fff"/>
+    <rect x="971.5" y="274" width="3.5" height="14" rx="1.5" fill="#fff"/>
+    <circle cx="998" cy="274" r="4" fill="#4ade80"/>
+    <text x="1008" y="278" fill="#f3f4f6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600">Stroll · 28px/s</text>
+    <rect x="996" y="287" width="136" height="5" rx="2.5" fill="rgba(255,255,255,0.16)"/>
+    <rect x="996" y="287" width="54" height="5" rx="2.5" fill="#f0655c"/>
+    <circle cx="1050" cy="289.5" r="6" fill="#ffffff" stroke="#f0655c" stroke-width="2"/>
+  </g>
+</svg>

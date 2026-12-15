@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PinDrift</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 256px;
+      padding: 14px;
+      background: #14151a;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #9ca3af;
+    }
+    .pill.live { background: rgba(74, 222, 128, 0.16); color: #4ade80; }
+    .btn {
+      width: 100%;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: #f0655c;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn.secondary {
+      background: rgba(255,255,255,0.08);
+      color: #e5e7eb;
+      font-weight: 500;
+      height: 30px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #9ca3af;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.1);
+      color: #e5e7eb;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <span class="title">PinDrift</span>
+    <span id="status" class="pill">…</span>
+  </div>
+
+  <button id="toggleBtn" class="btn">Play / Pause</button>
+
+  <div class="row">
+    <button id="zenBtn" class="btn secondary">Zen Mode</button>
+    <button id="darkBtn" class="btn secondary">Dark Canvas</button>
+  </div>
+
+  <button id="resetPosBtn" class="btn secondary">Expand & Reset Capsule</button>
+
+  <div class="hint" id="hint"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

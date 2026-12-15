@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "PinDrift — Pinterest 부드러운 자동 스크롤 & 레퍼런스 뷰어"
+  },
+  "extDesc": {
+    "message": "서브픽셀 부드러운 자동 스크롤, 분할 화면 비활성 유지, 다크 갤러리, 제자리 고화질 미리보기 및 구도선, 모서리 고정 미니 창, 화면 꺼짐 방지."
+  },
+  "actionTitle": {
+    "message": "PinDrift 제어판"
+  }
+}
